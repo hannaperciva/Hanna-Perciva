@@ -1,0 +1,177 @@
+Python
+
+import turtle
+import math
+import random
+
+# SCREEN SETUP
+screen = turtle.Screen()
+screen.setup(800, 800)
+screen.bgcolor("#080814")
+screen.title("Flowers for You, Hanna")
+screen.tracer(0)
+
+t = turtle.Turtle()
+t.hideturtle()
+t.speed(0)
+
+writer = turtle.Turtle()
+writer.hideturtle()
+writer.penup()
+writer.color("#ffb6d9")
+
+# COLORS
+pink = ["#ff477e", "#ff699d", "#ff91b7",
+        "#ffb5cc", "#e83e75"]
+
+# DRAW FLOWER
+def flower(x, y, size):
+    for angle in range(0, 360, 45):
+        t.penup()
+        t.goto(x, y)
+        t.setheading(angle)
+        t.forward(size * 0.15)
+        t.pendown()
+
+        t.fillcolor(random.choice(pink))
+        t.pencolor("#ffc1d6")
+        t.begin_fill()
+
+        for _ in range(2):
+            t.circle(size * 0.35, 60)
+            t.left(120)
+            t.circle(size * 0.35, 60)
+            t.left(120)
+
+        t.end_fill()
+
+    t.penup()
+    t.goto(x, y)
+    t.dot(size * 0.35, "#ffcf40")
+    t.dot(size * 0.15, "#fff0a0")
+
+# STEM
+def stem(x, y, length):
+    t.penup()
+    t.goto(x, y)
+    t.setheading(270)
+    t.pensize(5)
+    t.pencolor("#319b55")
+    t.pendown()
+    t.forward(length)
+
+# LEAF
+def leaf(x, y, angle):
+    t.penup()
+    t.goto(x, y)
+    t.setheading(angle)
+    t.pencolor("#65c878")
+    t.fillcolor("#278b48")
+    t.pensize(2)
+    t.pendown()
+    t.begin_fill()
+    t.circle(30, 80)
+    t.left(100)
+    t.circle(30, 80)
+    t.end_fill()
+
+# FALLING PETALS
+petals = []
+
+for i in range(35):
+    p = turtle.Turtle()
+    p.hideturtle()
+    p.penup()
+    p.shape("circle")
+    p.color(random.choice(pink))
+    p.shapesize(0.4, 0.7)
+    p.goto(random.randint(-380, 380),
+           random.randint(-350, 400))
+    p.showturtle()
+    petals.append(p)
+
+# SPARKLES
+stars = []
+
+for i in range(30):
+    s = turtle.Turtle()
+    s.hideturtle()
+    s.penup()
+    s.color("#ffe6a0")
+    s.goto(random.randint(-350, 350),
+           random.randint(-350, 350))
+    s.shape("circle")
+    s.shapesize(0.15)
+    s.showturtle()
+    stars.append(s)
+
+# BOUQUET POSITIONS
+flowers = [
+    (-180, 160, 100),
+    (0, 240, 120),
+    (180, 160, 100),
+    (-90, 60, 85),
+    (90, 60, 85)
+]
+
+# ANIMATION
+frame = 0
+
+def animate():
+    global frame
+
+    t.clear()
+
+    # Draw growing stems
+    for x, y, size in flowers:
+        length = min(400, frame * 5)
+        stem(x, y - 10, length)
+
+        if frame > 15:
+            leaf(x, y - 120, 40)
+            leaf(x, y - 220, 140)
+
+    # Grow flowers gradually
+    if frame > 25:
+        for x, y, size in flowers:
+            flower(x, y, ) if False else None
+
+        for x, y, size in flowers:
+            if frame > 30:
+                flower(x, y, size)
+
+    # Falling petals
+    for p in petals:
+        x, y = p.position()
+        p.goto(x + math.sin(frame / 10) * 2,
+               y - random.uniform(1, 4))
+
+        if y < -390:
+            p.goto(random.randint(-380, 380), 400)
+
+    # Twinkling stars
+    for s in stars:
+        s.shapesize(random.choice([0.12, 0.2, 0.3]))
+
+    # Greeting
+    writer.clear()
+    writer.goto(0, -320)
+    writer.write(
+        "Flowers for You, Hanna",
+        align="center",
+        font=("Georgia", 25, "bold")
+    )
+
+    writer.goto(0, -355)
+    writer.write(
+        "With Love ♡",
+        align="center",
+        font=("Arial", 15, "italic")
+    )
+
+    screen.update()
+    frame += 1
+    screen.ontimer(animate, 80)
+
+animate()
+turtle.done()
